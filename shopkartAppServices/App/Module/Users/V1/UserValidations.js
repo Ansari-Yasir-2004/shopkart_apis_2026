@@ -79,7 +79,7 @@ const registerUserValidation = Joi.object({
       "string.pattern.base":
         "Password must be at least 6 characters long and include at least one letter and one number",
     }),
-  address: Joi.string().allow(""),
+  // address: Joi.string().allow(""),
 });
 
 ///////////////////////

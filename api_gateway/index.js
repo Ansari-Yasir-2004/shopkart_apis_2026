@@ -7,6 +7,7 @@ dotenv.config({ path: __dirname + "/.env" });
 const proxy = require("express-http-proxy");
 const os = require("os");
 const path = require("path");
+const http = require('http');
 
 const app = express();
 const logger = require("./logger");
@@ -56,10 +57,9 @@ app.use((req, res, next) => {
 
 app.use("/api/admin", proxy("http://localhost:7010", { limit: "3mb" }));
 app.use("/api/user", proxy("http://localhost:7020", { limit: "3mb" }));
-app.use("/api/askAdmin", proxy("http://localhost:7030", { limit: "3mb" }));
-app.use("/api/askUser", proxy("http://localhost:7040", { limit: "3mb" }));
 
 const port = 2000;
-app.listen(port, () => {
+const server = http.createServer(app);
+server.listen(port, () => {
   console.log(`Gateway is Listening to Port ${port} (HTTP)`);
 });

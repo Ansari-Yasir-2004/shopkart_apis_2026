@@ -210,7 +210,7 @@ const deleteUsers = async (req, res, next) => {
 const registerUsers = async (req, res, next) => {
   logger.info("add users controller => add users");
   try {
-    const { name, email, number, password, address } = req.body;
+    const { name, email, number, password } = req.body;
     
     let validateData = await UserValidations.registerUserValidation.validate(
       req.body,
@@ -244,7 +244,6 @@ const registerUsers = async (req, res, next) => {
       email,
       number,
       password,
-      address,
     });
     res.status(200).json(pc);
   } catch (error) {

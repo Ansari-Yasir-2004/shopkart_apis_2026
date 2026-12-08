@@ -473,7 +473,7 @@ const deleteUsersById = async ({ user_id }) => {
 /////////////--------------------------------//////////////////////////////
 // Register Users Service
 ///////////////------------------------------//////////////////////////////
-const registerUsers = async ({ name, email, number, password, address }) => {
+const registerUsers = async ({ name, email, number, password }) => {
   let result = {
     status: 0,
     message: "",
@@ -493,18 +493,16 @@ const registerUsers = async ({ name, email, number, password, address }) => {
           email, 
           number, 
           password, 
-          address, 
           created_at, 
           updated_at
         ) 
-      VALUES (?, ?, ?, ?, ?, ?, ?)        
+      VALUES (?, ?, ?, ?, ?, ?)        
     `;
     let [res] = await conn.execute(query, [
       name,
       email,
       number,
       hashedPassword,
-      address,
       currentTime,
       currentTime,
     ]);
