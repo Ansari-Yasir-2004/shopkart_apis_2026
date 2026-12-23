@@ -29,7 +29,7 @@ app.use(
   }),
 );
 
-let cors = require("cors");
+const cors = require("cors");
 app.use(cors());
 
 app.use((req, res, next) => {
@@ -48,17 +48,19 @@ app.use((req, res, next) => {
 
 app.use("/", routes);
 
-app.use((error, req, res, next) => {
-  if (!error) {
-    return next();
-  }
+const errorHandler = require("./App/Middlewares/errorHandler");
+// app.use((error, req, res, next) => {
+//   if (!error) {
+//     return next();
+//   }
 
-  res.status(500).send({
-    status: 0,
-    message: "INTERNAL SERVER ERROR!",
-    result: error.message,
-  });
-});
+//   res.status(500).send({
+//     status: 0,
+//     message: "INTERNAL SERVER ERROR!",
+//     result: error.message,
+//   });
+// });
+app.use(errorHandler);
 
 app.listen(process.env.SERVICE_PORT ? process.env.SERVICE_PORT : 7010, () => {
   console.log(

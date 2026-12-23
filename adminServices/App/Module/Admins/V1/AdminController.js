@@ -1,4 +1,5 @@
 const logger = require("../../../Config/logger.config");
+const createError = require("../../../Utils/createError");
 const { AdminsMessages } = require("../../../Utils/ResponseMessagesCollection");
 const AdminService = require("./AdminService");
 const AdminValidations = require("./AdminValidations");
@@ -215,31 +216,63 @@ const loginAdmins = async (req, res, next) => {
 
     let validateData = await AdminValidations.loginAdminValidation.validate(req.body)
     if (validateData && validateData.error) {
-      return res.status(422).json({ error: validateData.error.message })
+      // return res.status(422).json({ error: validateData.error.message })
+      return next(
+        createError(
+          validateData.error.message,
+          422,
+          "VALIDATION_ERROR",
+        )
+      )
     }
 
     const pc = await AdminService.loginAdmins({ number, password })
     console.log('login user controller', pc)
 
-    const expiryTime = process.env.JWT_EXPIRY || '2m'
+    // const expiryTime = process.env.JWT_EXPIRY || '2m'
 
-    if (pc.status === 1) {
-      const user = pc.data
-      const token = jwt.sign({ admn_id: user.id }, JWT_SECRET, {
-        expiresIn: expiryTime ? expiryTime : '2m'
-      })
-      res.status(200).json({
-        token: token,
-        user_id: user.id,
-        message: AdminsMessages.ADMIN_LOGIN_SUCCESS,
-      })
-    } else {
-      res.status(401).json({ message: pc.message })
+    // if (pc.status === 1) {
+    //   const user = pc.data
+    //   const token = jwt.sign({ admn_id: user.id }, JWT_SECRET, {
+    //     expiresIn: expiryTime ? expiryTime : '2m'
+    //   })
+    //   res.status(200).json({
+    //     token: token,
+    //     user_id: user.id,
+    //     message: AdminsMessages.ADMIN_LOGIN_SUCCESS,
+    //   })
+    // } else {
+    //   res.status(401).json({ message: pc.message })
+    // }
+
+    if (pc.status === 0) {
+      const statusCode = pc.errorCode === "ACCOUNT_BLOCKED" ? 403 : 401;
+
+      return next(
+        createError(
+          pc.message,
+          statusCode,
+          pc.errorCode || "LOGIN_FAILED"
+        )
+      );
     }
+
+    // Generate JWT
+    const expiryTime = process.env.JWT_EXPIRY || "2m";
+
+    const token = jwt.sign({ admn_id: pc.data.id }, JWT_SECRET, { expiresIn: expiryTime });
+
+    // Success Response
+    return res.status(200).json({
+      token,
+      user_id: pc.data.id,
+      message: pc.message,
+    });
   } catch (error) {
-    console.log(error)
-    res.status(400).json({ message: "Invalid Url Parameter" })
-    next(error)
+    // console.log(error)
+    // res.status(400).json({ message: "Invalid Url Parameter" })
+    // next(error)
+    return next(error);
   }
 }
 

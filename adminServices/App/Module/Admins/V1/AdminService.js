@@ -450,18 +450,13 @@ const loginAdmins = async ({ number, password }) => {
     status: 0,
     message: "",
     data: "",
+    errorCode: "",
   };
   const conn = await pool.getConnection();
 
   try {
     let query = `
-      SELECT 
-        id,
-        name,
-        email,   
-        number, 
-        password,  
-        block 
+      SELECT id, password, block 
       FROM admins 
       WHERE number=? AND deleted_at IS NULL 
       LIMIT 1
@@ -471,28 +466,33 @@ const loginAdmins = async ({ number, password }) => {
 
     if (!res.length) {
       result.message = AdminsMessages.INVALID_CREDENTIALS;
+      result.errorCode = "INVALID_CREDENTIALS";
       return result;
     }
 
     let admin = res[0];
-    if (admin.block === 1) {
-      result.message = AdminsMessages.ADMIN_BLOCK;
-      return result;
-    }
 
     const isMatch = await bcrypt.compare(password, admin.password);
     if (!isMatch) {
       result.message = AdminsMessages.INVALID_PASSWORD;
+      result.errorCode = "INVALID_PASSWORD";
+      return result;
+    }
+
+    if (admin.block === 1) {
+      result.message = AdminsMessages.ADMIN_BLOCK;
+      result.errorCode = "ACCOUNT_BLOCKED";
       return result;
     }
 
     result.status = 1;
     result.message = AdminsMessages.ADMIN_LOGIN_SUCCESS;
-    result.data = admin;
+    result.data = { id: admin.id };
 
   } catch (error) {
-    result.message = error;
-    console.log(error)
+    // result.message = error;
+    // console.log(error)
+    throw error;
   } finally {
     conn.release();
   }
